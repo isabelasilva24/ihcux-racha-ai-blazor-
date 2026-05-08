@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "eA1U3rkpp3A=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Adriano\\Documents\\ihcux-racha-ai-blazor\\ihcux-racha-ai-blazor.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Adriano\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\10.0.5\\microsoft.aspnetcore.app.internal.assets.10.0.5.nupkg.sha512"
+  ],
+  "logs": []
+}

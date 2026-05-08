@@ -1,0 +1,279 @@
+@page "/dashboard"
+@using ihcux_racha_ai_blazor.Models
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <h4 class="logo">RachaAiBlazor</h4>
+
+        <a href="#" class="menu active">
+            Home
+        </a>
+
+        <a href="#" class="menu">
+            App RachaAi
+        </a>
+
+        <a href="#" class="menu">
+            Counter
+        </a>
+
+        <a href="#" class="menu">
+            Weather
+        </a>
+
+    </div>
+
+    <!-- CONTEÚDO -->
+    <div class="content-area">
+
+        <div class="topbar">
+            <h2>Olá, Bela 👋</h2>
+
+            <button class="btn btn-primary">
+                Novo Gasto
+            </button>
+        </div>
+
+        <!-- CARDS -->
+        <div class="row mb-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card resumo-card azul">
+                    <small>Saldo Geral</small>
+                    <h3>@SaldoGeral.ToString("C")</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card resumo-card verde">
+                    <small>A Receber</small>
+                    <h3>@TotalReceber.ToString("C")</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card resumo-card vermelho">
+                    <small>A Pagar</small>
+                    <h3>@TotalPagar.ToString("C")</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BUSCA -->
+        <div class="mb-4">
+            <input type="text"
+                   class="form-control pesquisa"
+                   placeholder="🔍 Buscar grupo ou categoria..."
+                   @bind="busca"
+                   @bind:event="oninput" />
+        </div>
+
+        <small class="titulo-grupo">
+            SEUS GRUPOS ATIVOS
+        </small>
+
+        <!-- LISTA -->
+        <div class="lista-grupos">
+
+            @if (GruposFiltrados.Any())
+            {
+                @foreach (var grupo in GruposFiltrados)
+                {
+                    <div class="grupo-item">
+
+                        <div>
+                            <small>@grupo.Categoria</small>
+                            <h6>@grupo.Nome</h6>
+                        </div>
+
+                        <div>
+                            @if (grupo.Receber)
+                            {
+                                <span class="text-success fw-bold">
+                                    R$ @grupo.Valor
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-danger fw-bold">
+                                    R$ @grupo.Valor
+                                </span>
+                            }
+                        </div>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info mt-3">
+                    Você ainda não participa de nenhum grupo.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    private string busca = "";
+
+    private List<Grupo> grupos = new()
+    {
+        new Grupo
+        {
+            Nome = "República Central",
+            Categoria = "Casa",
+            Valor = 450.50m,
+            Receber = false
+        },
+
+        new Grupo
+        {
+            Nome = "Churrasco de Domingo",
+            Categoria = "Lazer",
+            Valor = 85,
+            Receber = true
+        },
+
+        new Grupo
+        {
+            Nome = "Viagem Floripa",
+            Categoria = "Viagem",
+            Valor = 1200,
+            Receber = true
+        },
+
+        new Grupo
+        {
+            Nome = "Netflix & Internet",
+            Categoria = "Contas",
+            Valor = 35.90m,
+            Receber = false
+        }
+    };
+
+    private IEnumerable<Grupo> GruposFiltrados =>
+        grupos.Where(g =>
+            string.IsNullOrWhiteSpace(busca) ||
+            g.Nome.Contains(busca,
+            StringComparison.OrdinalIgnoreCase));
+
+    private decimal TotalReceber =>
+        grupos.Where(g => g.Receber).Sum(g => g.Valor);
+
+    private decimal TotalPagar =>
+        grupos.Where(g => !g.Receber).Sum(g => g.Valor);
+
+    private decimal SaldoGeral =>
+        TotalReceber - TotalPagar;
+}
+
+<style>
+
+    body {
+        background: #f4f6fb;
+    }
+
+    .layout {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: 220px;
+        background: linear-gradient(180deg,#120052,#4b0082);
+        color: white;
+        padding: 20px;
+    }
+
+    .logo {
+        margin-bottom: 40px;
+        font-weight: bold;
+    }
+
+    .menu {
+        display: block;
+        color: white;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+
+    .menu:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    .active {
+        background: #2563eb;
+    }
+
+    .content-area {
+        flex: 1;
+        padding: 40px;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .resumo-card {
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        color: white;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .azul {
+        background: #2563eb;
+    }
+
+    .verde {
+        background: white;
+        color: #16a34a;
+    }
+
+    .vermelho {
+        background: white;
+        color: #dc2626;
+    }
+
+    .pesquisa {
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .titulo-grupo {
+        color: gray;
+        font-weight: bold;
+    }
+
+    .lista-grupos {
+        background: white;
+        border-radius: 15px;
+        margin-top: 10px;
+        padding: 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .grupo-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+</style>
